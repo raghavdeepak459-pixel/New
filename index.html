@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VideoPlay — Bina Ads</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0a;
+      --surface: #141414;
+      --surface2: #1e1e1e;
+      --border: rgba(255,255,255,0.08);
+      --border2: rgba(255,255,255,0.14);
+      --red: #e03434;
+      --red-dark: #b82a2a;
+      --text: #f0f0f0;
+      --muted: #888;
+      --muted2: #555;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ---- NAV ---- */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 32px;
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,10,10,0.88);
+      backdrop-filter: blur(12px);
+    }
+
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: -0.5px;
+    }
+
+    .logo-icon {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: var(--red);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .logo-icon svg { width: 16px; height: 16px; fill: white; }
+    .logo span { color: var(--red); }
+
+    .nav-badge {
+      font-size: 12px;
+      background: rgba(224,52,52,0.15);
+      color: var(--red);
+      border: 1px solid rgba(224,52,52,0.3);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 400;
+    }
+
+    /* ---- HERO ---- */
+    .hero {
+      text-align: center;
+      padding: 64px 24px 48px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(36px, 6vw, 68px);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -2px;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--red);
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 480px;
+      margin: 0 auto;
+      font-weight: 300;
+    }
+
+    /* ---- PLAYER CARD ---- */
+    .player-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px 64px;
+      width: 100%;
+    }
+
+    .input-card {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .url-input {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 18px;
+      font-size: 14px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .url-input::placeholder { color: var(--muted2); }
+    .url-input:focus { border-color: var(--red); }
+
+    .play-btn {
+      background: var(--red);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 24px;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 8px;
+      transition: background 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .play-btn:hover { background: var(--red-dark); }
+    .play-btn:active { transform: scale(0.97); }
+    .play-btn svg { width: 14px; height: 14px; fill: white; }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .chip-label {
+      font-size: 12px;
+      color: var(--muted2);
+      align-self: center;
+    }
+
+    .chip {
+      font-size: 12px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .chip:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    /* ---- VIDEO FRAME ---- */
+    .video-wrapper {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #000;
+      border: 1px solid var(--border);
+      position: relative;
+    }
+
+    .video-wrapper iframe,
+    .video-wrapper video {
+      width: 100%; height: 100%; border: none; display: block;
+    }
+
+    .placeholder {
+      width: 100%; height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .ph-circle {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: rgba(224,52,52,0.12);
+      border: 1px solid rgba(224,52,52,0.25);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .ph-circle svg { width: 28px; height: 28px; fill: var(--red); opacity: 0.7; }
+    .ph-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 600; color: var(--muted); }
+    .ph-sub { font-size: 13px; color: var(--muted2); }
+
+    /* ---- STATUS ---- */
+    .status {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 20px;
+      padding-left: 2px;
+    }
+
+    .status.error { color: var(--red); }
+    .status.ok { color: #4caf87; }
+
+    /* ---- FEATURES ---- */
+    .features {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    .feat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .feat-icon {
+      width: 36px; height: 36px;
+      background: rgba(224,52,52,0.12);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 12px;
+      font-size: 18px;
+    }
+
+    .feat-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .feat-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ---- FOOTER ---- */
+    footer {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      padding: 20px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted2);
+    }
+
+    @media (max-width: 600px) {
+      nav { padding: 14px 18px; }
+      .hero { padding: 40px 18px 32px; }
+      .player-container { padding: 0 18px 48px; }
+      .input-row { flex-direction: column; }
+      .play-btn { width: 100%; justify-content: center; }
+      footer { flex-direction: column; gap: 8px; text-align: center; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in { animation: fadeIn 0.5s ease both; }
+    .fade-in-2 { animation: fadeIn 0.5s 0.1s ease both; }
+    .fade-in-3 { animation: fadeIn 0.5s 0.2s ease both; }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+      Video<span>Play</span>
+    </div>
+    <span class="nav-badge">Ads Free</span>
+  </nav>
+
+  <div class="hero fade-in">
+    <span class="hero-tag">Free · No Login · No Ads</span>
+    <h1>Video dekho<br><em>bina ads ke</em></h1>
+    <p>YouTube ya kisi bhi site ka video link paste karo — seedha play hoga, koi interruption nahi.</p>
+  </div>
+
+  <div class="player-container">
+    <div class="input-card fade-in-2">
+      <div class="input-row">
+        <input
+          class="url-input"
+          id="urlInput"
+          type="text"
+          placeholder="https://youtube.com/watch?v=... ya direct video link..."
+          autocomplete="off"
+        />
+        <button class="play-btn" onclick="loadVideo()">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          Play
+        </button>
+      </div>
+      <div class="chips">
+        <span class="chip-label">Try:</span>
+        <span class="chip" onclick="loadSample('yt','dQw4w9WgXcQ')">YouTube</span>
+        <span class="chip" onclick="loadSample('yt','jNQXAC9IVRw')">First YouTube video</span>
+        <span class="chip" onclick="loadSample('direct','https://www.w3schools.com/html/mov_bbb.mp4')">MP4 file</span>
+      </div>
+    </div>
+
+    <div class="video-wrapper fade-in-3" id="videoFrame">
+      <div class="placeholder" id="placeholder">
+        <div class="ph-circle">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+        <div class="ph-title">Koi video nahi chali abhi</div>
+        <div class="ph-sub">Upar link paste karo aur Play dabao</div>
+      </div>
+    </div>
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="features">
+    <div class="feat-card">
+      <div class="feat-icon">🚫</div>
+      <div class="feat-title">Zero Ads</div>
+      <div class="feat-desc">Embed player use hota hai jo YouTube ads nahi dikhata.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">▶️</div>
+      <div class="feat-title">YouTube Support</div>
+      <div class="feat-desc">youtube.com, youtu.be, Shorts — sab kaam karte hain.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🎬</div>
+      <div class="feat-title">Direct Video</div>
+      <div class="feat-desc">MP4, WebM, OGG direct files bhi play karo.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📱</div>
+      <div class="feat-title">Mobile Ready</div>
+      <div class="feat-desc">Phone aur tablet pe bhi perfectly kaam karta hai.</div>
+    </div>
+  </div>
+
+  <footer>
+    <span>VideoPlay</span>
+    <span>Free to use · No login required</span>
+  </footer>
+
+  <script>
+    function getYouTubeID(url) {
+      try {
+        const u = new URL(url);
+        if (u.hostname.includes('youtu.be')) return u.pathname.slice(1).split('?')[0];
+        if (u.hostname.includes('youtube.com')) {
+          if (u.pathname.includes('/shorts/')) return u.pathname.split('/shorts/')[1].split(/[/?]/)[0];
+          if (u.pathname.includes('/embed/')) return u.pathname.split('/embed/')[1].split(/[/?]/)[0];
+          return u.searchParams.get('v');
+        }
+      } catch(e) {}
+      return null;
+    }
+
+    function isDirectVideo(url) {
+      return /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url);
+    }
+
+    function setStatus(msg, type) {
+      const s = document.getElementById('status');
+      s.textContent = msg;
+      s.className = 'status ' + (type || '');
+    }
+
+    function loadSample(type, val) {
+      const input = document.getElementById('urlInput');
+      if (type === 'yt') input.value = 'https://www.youtube.com/watch?v=' + val;
+      else input.value = val;
+      loadVideo();
+    }
+
+    function loadVideo() {
+      const url = document.getElementById('urlInput').value.trim();
+      const frame = document.getElementById('videoFrame');
+
+      if (!url) {
+        setStatus('Pehle ek link daalo.', 'error');
+        return;
+      }
+
+      const ytID = getYouTubeID(url);
+
+      if (ytID) {
+        const embed = `https://www.youtube.com/embed/${ytID}?autoplay=1&rel=0&modestbranding=1&color=white`;
+        frame.innerHTML = `<iframe src="${embed}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+        setStatus('YouTube video load ho raha hai...', 'ok');
+        return;
+      }
+
+      if (isDirectVideo(url)) {
+        frame.innerHTML = `<video controls autoplay style="width:100%;height:100%;background:#000;"><source src="${url}"><p style="color:#888;padding:1.5rem;text-align:center">Video nahi chal rahi. Direct .mp4 ya .webm link chahiye.</p></video>`;
+        setStatus('Direct video play ho raha hai.', 'ok');
+        return;
+      }
+
+      setStatus('Yeh link supported nahi hai. YouTube ya direct .mp4 link daalo.', 'error');
+      frame.innerHTML = `<div class="placeholder"><div class="ph-circle"><svg viewBox="0 0 24 24" style="width:28px;height:28px;fill:#e03434;opacity:0.7"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg></div><div class="ph-title">Link nahi chala</div><div class="ph-sub">YouTube ya .mp4 link try karo</div></div>`;
+    }
+
+    document.getElementById('urlInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') loadVideo();
+    });
+  </script>
+</body>
+</html>
